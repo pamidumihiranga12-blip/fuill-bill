@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bill Printer</title>
+<style>
+:root{--bg:#f4f4f2;--card:#fff;--tx:#1a1a1a;--mut:#666;--bd:#d8d8d4;--ac:#1d6b4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--card:#222;--tx:#eee;--mut:#999;--bd:#3a3a3a;--ac:#4cc79a}}
+:root[data-theme="dark"]{--bg:#161616;--card:#222;--tx:#eee;--mut:#999;--bd:#3a3a3a;--ac:#4cc79a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start}
+@media(max-width:720px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+h1{font-size:18px;margin:0 0 12px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}
+input,select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.total{margin-top:14px;padding:10px;border-radius:8px;background:var(--bg);font-size:14px}
+.total b{color:var(--ac);font-size:18px}
+button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.prev{display:flex;justify-content:center;overflow-x:auto}
+#receipt{background:#fff;color:#000;font-family:"Courier New",Courier,monospace;font-size:11px;line-height:1.35;padding:4mm 3mm;box-shadow:0 2px 10px rgba(0,0,0,.25);width:58mm;box-sizing:border-box}
+#receipt .c{white-space:pre-wrap;word-break:break-word}
+#receipt .r{display:flex;justify-content:space-between;gap:4px;margin:1px 0}
+#receipt .r span:last-child{text-align:right}
+#receipt .d{border-top:1px dashed #000;margin:5px 0}
+#receipt .g{height:8px}
+@page{size:58mm auto;margin:0}
+@media print{
+ body{background:#fff}
+ .wrap{display:block;padding:0}
+ .panel{display:none}
+ .prev{display:block;overflow:visible}
+ #receipt{box-shadow:none;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="panel">
+  <h1>Bill Printer</h1>
+  <label>Station name (line 1)</label><input id="s1" value="P.S.K. PIYATHILAKE LANKA">
+  <label>Station name (line 2)</label><input id="s2" value="FILL STAT  PRAKRAMAPURA">
+  <div class="row">
+   <div><label>Date &amp; time</label><input id="dt" type="datetime-local" value="2026-11-26T13:53"></div>
+   <div><label>Invoice No</label><input id="inv" value="1781"></div>
+  </div>
+  <div class="row">
+   <div><label>Vehicle</label><input id="veh" value="NOT INFORMED"></div>
+   <div><label>Pump</label><input id="pump" value="4"></div>
+  </div>
+  <div class="row">
+   <div><label>Product</label><input id="prod" value="PETROL 92"></div>
+   <div><label>Product code</label><input id="code" value="03"></div>
+  </div>
+  <div class="row">
+   <div><label>Volume (litres)</label><input id="vol" type="number" step="0.001" value="4.716"></div>
+   <div><label>Price per litre (Rs)</label><input id="price" type="number" step="0.01" value="424"></div>
+  </div>
+  <div class="total">Total = <b id="tot"></b></div>
+  <div class="row">
+   <div><label>ST</label><input id="st" value="0252254250"></div>
+   <div><label>MST</label><input id="mst" value=""></div>
+  </div>
+  <label>Footer</label><input id="foot" value="**THANK YOU COME AGAIN**">
+  <label>Paper width</label>
+  <select id="w"><option value="58">58 mm (same as the bill)</option><option value="80">80 mm</option></select>
+  <button onclick="window.print()">Print</button>
+ </div>
+ <div class="prev">
+  <div id="receipt"></div>
+ </div>
+</div>
+<script>
+var ids=["s1","s2","dt","inv","veh","pump","prod","code","vol","price","st","mst","foot","w"];
+var E={};ids.forEach(function(i){E[i]=document.getElementById(i);E[i].addEventListener("input",render)});
+function esc(t){return String(t).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function row(a,b){return '<div class="r"><span>'+esc(a)+'</span><span>'+esc(b)+'</span></div>'}
+function fmtDate(v){if(!v)return"";var p=v.split("T");return p[0].replace(/-/g,"/")+" "+(p[1]||"")}
+function render(){
+ var vol=parseFloat(E.vol.value)||0,pr=parseFloat(E.price.value)||0;
+ var total=Math.round(vol*pr*10)/10;
+ var tf=total.toFixed(1),pf=pr.toFixed(1);
+ document.getElementById("tot").textContent="Rs "+tf;
+ var vf=vol.toFixed(3);
+ document.getElementById("receipt").style.width=E.w.value+"mm";
+ document.getElementById("receipt").innerHTML=
+  '<div class="c">'+esc(E.s1.value)+'\n'+esc(E.s2.value)+'</div><div class="d"></div><div class="g"></div>'+
+  row("Date:",fmtDate(E.dt.value))+'<div class="g"></div>'+
+  row("Invoice No:",E.inv.value)+'<div class="g"></div>'+
+  row("Vehicle:",E.veh.value)+'<div class="g"></div>'+
+  row("Pump:",E.pump.value)+
+  row("Product:",E.prod.value+"  "+E.code.value)+'<div class="g"></div>'+
+  row("Volume:",vf)+row("Price:","RS "+pf)+row("TOTAL:","RS "+tf)+
+  '<div class="d"></div><div class="g"></div>'+
+  row("ST:",E.st.value)+row("MST:",E.mst.value)+
+  '<div class="d"></div><div class="g"></div><div class="g"></div>'+
+  '<div class="c" style="text-align:center">'+esc(E.foot.value)+'</div><div class="g"></div>';
+}
+render();
+</script>
+</body>
+</html>
