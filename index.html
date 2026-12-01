@@ -56,10 +56,10 @@ button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;backg
    <div><label>Product code</label><input id="code" value="03"></div>
   </div>
   <div class="row">
-   <div><label>Volume (litres)</label><input id="vol" type="number" step="0.001" value="4.716"></div>
+   <div><label>Total (Rs)</label><input id="totin" type="number" step="0.01" value="2000"></div>
    <div><label>Price per litre (Rs)</label><input id="price" type="number" step="0.01" value="424"></div>
   </div>
-  <div class="total">Total = <b id="tot"></b></div>
+  <div class="total">Volume (litres) = <b id="tot"></b></div>
   <div class="row">
    <div><label>ST</label><input id="st" value="0252254250"></div>
    <div><label>MST</label><input id="mst" value=""></div>
@@ -74,17 +74,17 @@ button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;backg
  </div>
 </div>
 <script>
-var ids=["s1","s2","dt","inv","veh","pump","prod","code","vol","price","st","mst","foot","w"];
+var ids=["s1","s2","dt","inv","veh","pump","prod","code","totin","price","st","mst","foot","w"];
 var E={};ids.forEach(function(i){E[i]=document.getElementById(i);E[i].addEventListener("input",render)});
 function esc(t){return String(t).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
 function row(a,b){return '<div class="r"><span>'+esc(a)+'</span><span>'+esc(b)+'</span></div>'}
 function fmtDate(v){if(!v)return"";var p=v.split("T");return p[0].replace(/-/g,"/")+" "+(p[1]||"")}
 function render(){
- var vol=parseFloat(E.vol.value)||0,pr=parseFloat(E.price.value)||0;
- var total=Math.round(vol*pr*10)/10;
+ var total=parseFloat(E.totin.value)||0,pr=parseFloat(E.price.value)||0;
+ var vol=pr>0?Math.floor(total/pr*1000+1e-9)/1000:0;
  var tf=total.toFixed(1),pf=pr.toFixed(1);
- document.getElementById("tot").textContent="Rs "+tf;
  var vf=vol.toFixed(3);
+ document.getElementById("tot").textContent=vf;
  document.getElementById("receipt").style.width=E.w.value+"mm";
  document.getElementById("receipt").innerHTML=
   '<div class="c">'+esc(E.s1.value)+'\n'+esc(E.s2.value)+'</div><div class="d"></div><div class="g"></div>'+
